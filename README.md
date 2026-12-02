@@ -2,7 +2,7 @@
 
 A walkable 3D web version of **MyZeil**, the glass-vortex shopping centre on the Zeil in Frankfurt am Main. It was built from the centre's official floor plans.
 
-**[Enter the virtual mall →](mall.html)**
+**Live:** https://rani43435.github.io/myzeil-3d · **[Enter the virtual mall →](https://rani43435.github.io/myzeil-3d/mall.html)**
 
 ![Walkthrough](assets/walkthrough.jpg)
 
