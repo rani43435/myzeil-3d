@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyZeil 3D — walk into Frankfurt's glass-vortex mall</title>
+<meta name="description" content="A walkable 3D twin of MyZeil Frankfurt built from the official centre map: every shop, escalator and atrium, with live crowds.">
+<meta property="og:title" content="MyZeil 3D — walk into Frankfurt's glass-vortex mall"><meta property="og:description" content="A walkable 3D twin of MyZeil Frankfurt built from the official centre map: every shop, escalator and atrium, with live crowds."><meta property="og:image" content="assets/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Figtree:wght@400;500;600;700&family=Montserrat:wght@600&family=Oswald:wght@600&family=Poppins:wght@600&family=Josefin+Sans:wght@600&family=Bebas+Neue&family=Playfair+Display:wght@600&family=DM+Serif+Display&family=Archivo+Black&family=Pacifico&family=Lobster&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<nav class="top"><a class="logo" href="index.html">MyZeil <span>3D</span></a><div class="links"><a href="#virtual">Virtual mall</a><a href="#levels">Levels</a><a href="#explore">Shop finder</a><a href="#visit">Visit</a></div><a class="btn sm" href="mall.html">Enter mall</a></nav>
+<header class="hero" id="building">
+  <canvas id="heroc" aria-label="3D model of the MyZeil glass vortex building"></canvas>
+  <div class="copy">
+    <p class="eyebrow">MyZeil · Zeil 106 · Frankfurt am Main</p>
+    <h1>Walk into MyZeil before you get there.</h1>
+    <p>The glass-vortex mall rebuilt in 3D from the official centre map — every shop, every escalator, live crowds by the clock.</p>
+    <div class="ctas"><a class="btn" href="mall.html">Enter the virtual mall →</a><a class="btn ghost" href="#explore">Find a shop</a></div>
+  </div>
+  <div class="hint">Drag to orbit · scroll to open the floors</div>
+</header>
+
+<section class="band"><div class="wrap">
+  <div class="facts">
+    <div><strong>8</strong><span>levels, Market Place to Fit &amp; Fun</span></div>
+    <div><strong>100</strong><span>shops under one glass roof</span></div>
+    <div><strong>44k</strong><span>m² of sales area</span></div>
+    <div><strong>1,500</strong><span>parking spaces below</span></div>
+  </div>
+</div></section>
+
+
+<section class="band feature" id="virtual"><div class="wrap">
+  <div class="f-grid">
+    <div class="f-copy">
+      <h2 class="lead">A walkable mall, not a floor plan.</h2>
+      <p class="sub">Stroll the real mall street at eye level, ride the escalators between all seven levels and step into any shop. Each storefront links straight to that brand's own website.</p>
+      <ul class="ticks">
+        <li><b>Built from the official map.</b> Every unit, atrium void, lift and escalator sits where MyZeil's own centre map puts it.</li>
+        <li><b>Live crowds.</b> The number of shoppers follows Frankfurt time and the real opening hours — empty at night, packed on a Saturday.</li>
+        <li><b>Take me there.</b> Pick a shop and the guide walks you there, escalators included.</li>
+      </ul>
+      <a class="btn" href="mall.html">Enter the virtual mall →</a>
+    </div>
+    <a class="f-shot" href="mall.html" aria-label="Open the virtual mall"><img src="assets/walkthrough.jpg" alt="Eye-level view of the virtual MyZeil ground floor with shops, shoppers and the Expressway escalator" loading="lazy" width="1280" height="750"><span class="play">Enter</span></a>
+  </div>
+</div></section>
+
+<section class="band photoreal"><div class="wrap">
+  <div class="p-grid">
+    <figure><img src="assets/photoreal-preview.jpg" alt="Photoreal Blender render of the MyZeil ground floor with the black polished floor, shops and the Expressway" loading="lazy" width="960" height="540"><figcaption>Blender · EEVEE test render</figcaption></figure>
+    <div><p class="eyebrow">In production</p><h2 class="lead">The photoreal edition.</h2><p class="sub">The same accurate layout, modelled in Blender with real materials — the black polished floor with its white circles, glowing atrium bands, channel-letter shop signs and modelled escalators — and lit like the real building.</p></div>
+  </div>
+</div></section>
+<section class="band" id="levels"><div class="wrap">
+  <h2 class="lead">One escalator. Straight to the top.</h2>
+  <p class="sub">The Expressway on the ground floor — billed as the longest escalator in Europe — carries you directly up to FOODTOPIA, Fitness First and MediaMarkt. Each level has its own colour and character.</p>
+  <div class="levels" id="lvlist"></div>
+</div></section>
+
+<section class="band explore" id="explore"><div class="wrap">
+  <h2 class="lead">Find your way, floor by floor.</h2>
+  <p class="sub">Pick a level or search a shop. The model lifts that floor out of the stack and shows you where it sits.</p>
+  <div class="mapgrid">
+    <div id="map"><canvas id="mapc" aria-label="Interactive 3D floor map"></canvas><div class="floorbar" id="fbar"></div><div class="tip" id="tip"></div></div>
+    <div class="panel">
+      <input id="q" type="search" placeholder="Search shops, food or a category" autocomplete="off" aria-label="Search shops">
+      <div class="ftitle" id="ftitle"></div>
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+  <p class="note">Shop names and levels from the official centre plan (as of September 2026, subject to change). Unit positions in the model are schematic.</p>
+</div></section>
+
+<section class="band" id="visit"><div class="wrap visit">
+  <div><h2 class="lead">Right on the Zeil.</h2><p class="sub">Zeil 106, 60313 Frankfurt am Main — a short walk from U/S-Bahn Hauptwache and Konstablerwache.</p><p style="margin-top:24px"><a class="btn ghost" href="https://maps.google.com/maps?cid=2599368028474277576">Open in Maps</a></p></div>
+  <div><h4>Center</h4><div class="hours"><span>Mon – Thu</span><span>10:00 – 20:00</span><span>Fri – Sat</span><span>10:00 – 21:00</span></div></div>
+  <div><h4>FOODTOPIA</h4><div class="hours"><span>Mon – Thu</span><span>10:00 – 20:30</span><span>Fri – Sat</span><span>10:00 – 21:00</span><span>Sun</span><span>12:00 – 20:00</span></div></div>
+</div></section>
+
+<footer class="site-foot"><div class="wrap">
+  <div class="fcols">
+    <div><b class="logo">MyZeil <span>3D</span></b><p>A 3D web concept by Rani Marjy.<br>Portfolio piece — not affiliated with MyZeil or ECE.</p></div>
+    <div><h4>Explore</h4><a href="mall.html">Virtual mall</a><a href="#levels">Levels</a><a href="#explore">Shop finder</a><a href="#visit">Opening hours</a></div>
+    <div><h4>Data</h4><a href="https://www.myzeil.de/en/center/map/center-directory/">Official centre map</a><a href="https://www.myzeil.de/en/shops/all/">Shop directory</a><a href="https://commons.wikimedia.org/wiki/Category:MyZeil">Reference photos</a></div>
+  </div>
+  <p class="fine">Shop names, levels and websites from myzeil.de (December 2026). Brand names belong to their owners; signs use brand colours only, no logos.</p>
+</div></footer>
+<script type="module" src="js/site.js"></script>
+</body>
+</html>
