@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -48,7 +49,7 @@ const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromScene(new RoomEnviron
 sc.fog=new THREE.Fog(0x2a2622,70,230);
 const cam=new THREE.PerspectiveCamera(70,1,.08,400);
 const hemi=new THREE.HemisphereLight(0xfff1df,0x3d342d,1.05);sc.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff1dc,1.2);sun.position.set(-30,80,20);sc.add(sun);
+const sun=new THREE.DirectionalLight(0xfff1dc,1.2);sun.position.set(-80,22,35);sc.add(sun);
 
 // ================= textures =================
 const ANI=R.capabilities.getMaxAnisotropy();
@@ -56,7 +57,7 @@ function tex(w,h,fn,rx=1,ry=rx){const c=document.createElement('canvas');c.width
 // black polished stone with the big white circles (as in the photos of MyZeil's floors)
 const floorTex=tex(1024,1024,(x,w,h)=>{x.fillStyle='#141416';x.fillRect(0,0,w,h);
  const r=rng(11);for(let i=0;i<14000;i++){x.fillStyle=`rgba(255,255,255,${r()*.035})`;x.fillRect(r()*w,r()*h,2,2)}
- for(let i=0;i<5;i++){const cx=r()*w,cy=r()*h,rr=26+r()*95,col=r()<.2?'#6d6d70':'#cfcfcb';for(const dx of[-w,0,w])for(const dy of[-h,0,h]){x.beginPath();x.arc(cx+dx,cy+dy,rr,0,7);x.fillStyle=col;x.fill()}}
+ for(let i=0;i<5;i++){const cx=r()*w,cy=r()*h,rr=26+r()*95,col=r()<.2?'#4a4a4c':'#a9a9a6';for(const dx of[-w,0,w])for(const dy of[-h,0,h]){x.beginPath();x.arc(cx+dx,cy+dy,rr,0,7);x.fillStyle=col;x.fill()}}
  x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=1.2;const st=w/8;for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*st,0);x.lineTo(i*st,h);x.stroke();x.beginPath();x.moveTo(0,i*st);x.lineTo(w,i*st);x.stroke()}},1/14);
 const ceilTex=tex(512,512,(x,w,h)=>{x.fillStyle='#2f2823';x.fillRect(0,0,w,h);for(let i=0;i<4;i++)for(let j=0;j<4;j++){const cx=64+i*128+(j%2)*32,cy=64+j*128;const g=x.createRadialGradient(cx,cy,1,cx,cy,13);g.addColorStop(0,'#fffaf0');g.addColorStop(.6,'#ffe9c8');g.addColorStop(1,'rgba(255,235,200,0)');x.fillStyle=g;x.fillRect(cx-14,cy-14,28,28)}},1/9);
 const stepTex=tex(64,64,(x,w,h)=>{x.fillStyle='#2a2b2f';x.fillRect(0,0,w,h);x.fillStyle='#5a5c62';for(let i=0;i<w;i+=8)x.fillRect(0,i,w,2);x.fillStyle='#e5c200';x.fillRect(0,0,4,h);x.fillRect(w-4,0,4,h)});
@@ -65,7 +66,7 @@ const paveTex=tex(512,512,(x,w,h)=>{x.fillStyle='#7d7a75';x.fillRect(0,0,w,h);co
 
 // ================= materials =================
 const M={
- floor:new THREE.MeshPhysicalMaterial({map:floorTex,roughness:.12,metalness:0,clearcoat:.8,clearcoatRoughness:.14,envMapIntensity:.6}),
+ floor:new THREE.MeshPhysicalMaterial({map:floorTex,roughness:.12,metalness:0,clearcoat:.8,clearcoatRoughness:.14,envMapIntensity:.14}),
  ceil:new THREE.MeshStandardMaterial({map:ceilTex,emissiveMap:ceilTex,emissive:0xffffff,emissiveIntensity:.6,roughness:.85,side:THREE.DoubleSide}),
  edge:new THREE.MeshStandardMaterial({color:0xece6dc,roughness:.5}),
  band:new THREE.MeshStandardMaterial({color:0xfff0d6,emissive:0xffd49a,emissiveIntensity:1.25,roughness:.4,side:THREE.DoubleSide}),
@@ -103,6 +104,7 @@ const toShape=(o,h=[])=>{const s=new THREE.Shape(o.map(([x,z])=>new THREE.Vector
 function flat(o,h,y,down){const g=new THREE.ShapeGeometry(toShape(o,h));g.rotateX(-Math.PI/2);if(down){g.scale(1,-1,1);g.index&&g.index.array.reverse()}g.translate(0,y,0);return g}
 function quad(a,b,y0,y1){const g=new THREE.BufferGeometry();const p=[a[0],y0,a[1],b[0],y0,b[1],b[0],y1,b[1],a[0],y1,a[1]];const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;const nx=dz/L,nz=-dx/L;
  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute([nx,0,nz,nx,0,nz,nx,0,nz,nx,0,nz],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,L,0,L,y1-y0,0,y1-y0],2));g.setIndex([0,1,2,0,2,3]);return g}
+const OCC={};
 // soft-edged boxes: real furniture never has knife-sharp corners
 const RB={};let RBN=0;function rbox(w,h,d,r,sg){const m=Math.min(w,h,d);if(r===undefined){if(m<.38)return new THREE.BoxGeometry(w,h,d);r=Math.min(.06,m*.25)}if(m<.03||r<.008)return new THREE.BoxGeometry(w,h,d);RBN++;return new RoundedBoxGeometry(w,h,d,sg??1,r)}
 function boxAt(w,h,d,x,y,z,ry=0,r){const g=rbox(w,h,d,r);g.rotateY(ry);g.translate(x,y,z);return g}
@@ -295,23 +297,36 @@ for(const[a,b]of D['0'].ents){const y=0,L=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=-M
  const can=new THREE.Mesh(new THREE.CylinderGeometry(L/2+2,L/2+2,.5,40,1,false,0,Math.PI),M.white);can.rotation.y=ang+Math.PI/2+(Math.atan2(nz,nx)>0?0:Math.PI);can.position.set(mx,y+5.1,mz);can.scale.set(1,1,.35);sc.add(can);
  for(let i=0;i<4;i++){const tx=mx+nx*(8+i%2*6)+(i-1.5)*6*Math.cos(-ang),tz=mz+nz*(8+i%2*6)+(i-1.5)*6*Math.sin(-ang);add(M.dark,cylAt(.12,.16,4,tx,y+2,tz,8));const c=new THREE.SphereGeometry(1.8,10,8);c.scale(1,.8,1);c.translate(tx,y+4.6,tz);add(M.leaf,c)}}
 
+// ================= occupancy: nothing may stand inside anything else =================
+function hit(k,x,z,r){for(const o of(OCC[k]||[]))if(Math.hypot(o.x-x,o.z-z)<o.r+r)return true;return false}
+function claim(k,x,z,r,force){if(!force){if(hit(k,x,z,r))return false;const fl=floors[k];if(!onGrid(fl.gCorr,x,z))return false;for(let i=0;i<10;i++){const a=i/10*Math.PI*2;if(!onGrid(fl.gCorr,x+Math.cos(a)*r,z+Math.sin(a)*r))return false}
+ for(const e of escs){const lo=e.lo*H,hi=(e.top??e.lo+1)*H;if(fl.y<lo-.1||fl.y>hi+.1)continue;const vx=e.b.x-e.a.x,vz=e.b.z-e.a.z,t=Math.max(0,Math.min(1,((x-e.a.x)*vx+(z-e.a.z)*vz)/(vx*vx+vz*vz||1)));if(Math.hypot(e.a.x+vx*t-x,e.a.z+vz*t-z)<r+2.2)return false}}
+ (OCC[k]??=[]).push({x,z,r});return true}
+const ICONS=[];for(const k of LV)for(const o of D[k].icons||[])ICONS.push({...o,k});
+const ICR={lift:1.9,info:2.3,atm:.7,voucher:.7,screen:.8,massage:1.5};
+for(const o of ICONS)if(ICR[o.t])claim(o.k,o.p[0],o.p[1],ICR[o.t],true);
+// the December tree takes the best atrium spot first
+let XTREE=null;if(new Date().getMonth()===11){const f0=floors[0];const escD=(x,z)=>Math.min(...escs.filter(e=>e.a.y<1).map(e=>{const vx=e.b.x-e.a.x,vz=e.b.z-e.a.z,t=Math.max(0,Math.min(1,((x-e.a.x)*vx+(z-e.a.z)*vz)/(vx*vx+vz*vz)));return Math.hypot(e.a.x+vx*t-x,e.a.z+vz*t-z)}));
+ for(const[x,z,d]of f0.F.plaza){if(escD(x,z)<6.5||hit(0,x,z,3.8))continue;const under=floors[1].voids.some(v=>inPoly(x,z,v));const sc2=d+(under?6:0);if(!XTREE||sc2>XTREE[3])XTREE=[x,z,d,sc2]}
+ if(XTREE)claim(0,XTREE[0],XTREE[1],4.2,true)}
 // ================= plazas: Foodtopia seating, planters, benches, columns =================
 const seats=[];
 for(const k of LV){const fl=floors[k],r=rng(77+k*13);const nearEsc=(x,z)=>escs.some(e=>{const ax=e.a.x,az=e.a.z,bx=e.b.x,bz=e.b.z,vx=bx-ax,vz=bz-az;const t=Math.max(0,Math.min(1,((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz)));return Math.hypot(ax+vx*t-x,az+vz*t-z)<4.5&&Math.abs(fl.y-(e.a.y+(e.b.y-e.a.y)*t))<4});
  for(const[x,z,d]of fl.F.plaza){if(nearEsc(x,z))continue;const y=fl.y;
-  if(k===4&&d>3.4){// food court: table + 4 chairs
+  if(k===4&&d>3.4){if(!claim(k,x,z,1.45))continue;// food court: table + 4 chairs
    addC(cylAt(.45,.45,.035,x,y+.74,z,44),'#efe9df');addC(new THREE.TorusGeometry(.45,.018,6,44).rotateX(Math.PI/2).translate(x,y+.74,z),'#efe9df');addC(cylAt(.04,.06,.72,x,y+.36,z,16),'#2a2a2a');addC(cylAt(.28,.32,.025,x,y+.012,z,32),'#2a2a2a');
    for(let i=0;i<4;i++){const a=i*Math.PI/2+r()*.3,cx=x+Math.cos(a)*.78,cz=z+Math.sin(a)*.78;chairAt(cx,cz,y,a,'#b98b5e','#2a2a2a');
     seats.push({k,x:cx,z:cz,a:a+Math.PI,y})}}
   else if(d>3.6&&r()<.55){// white columns with the teal foot (photos of the top level) or big planters elsewhere
-   if(k>=3&&r()<.6){add(M.white,cylAt(.32,.32,H-.55,x,y+(H-.55)/2+.0,z,40));add(M.teal,cylAt(.34,.34,1.5,x,y+.75,z,40))}
+   const col=k>=3&&r()<.6;if(!claim(k,x,z,col?.5:1.15))continue;
+   if(col){add(M.white,cylAt(.32,.32,H-.55,x,y+(H-.55)/2+.0,z,40));add(M.teal,cylAt(.34,.34,1.5,x,y+.75,z,40))}
    else{addC(cylAt(.75,.6,.9,x,y+.45,z,36),'#2b2a2f');addC(new THREE.TorusGeometry(.75,.035,8,36).rotateX(Math.PI/2).translate(x,y+.9,z),'#2b2a2f');for(let i=0;i<5;i++){const s=new THREE.IcosahedronGeometry(.45+r()*.35,2);s.translate(x+(r()-.5)*.8,y+1.3+r()*1.4,z+(r()-.5)*.8);add(M.leaf,s)}addC(cylAt(.05,.08,1.4,x,y+1.4,z,6),'#4a3426')}}
-  else if(r()<.35){const a=r()*Math.PI;addC(boxAt(2,.16,.56,x,y+.4,z,a,.07),'#d8d2c8');addC(boxAt(1.7,.32,.4,x,y+.16,z,a,.04),'#3a3836');for(let i=0;i<2;i++)seats.push({k,x:x+Math.cos(-a)*(i?.5:-.5),z:z+Math.sin(-a)*(i?.5:-.5),a:-a+Math.PI/2,y,bench:1})}}}
+  else if(r()<.35&&claim(k,x,z,1.25)){const a=r()*Math.PI;addC(boxAt(2,.16,.56,x,y+.4,z,a,.07),'#d8d2c8');addC(boxAt(1.7,.32,.4,x,y+.16,z,a,.04),'#3a3836');for(let i=0;i<2;i++)seats.push({k,x:x+Math.cos(-a)*(i?.5:-.5),z:z+Math.sin(-a)*(i?.5:-.5),a:-a+Math.PI/2,y,bench:1})}}}
 
 // ================= December: Christmas tree in the atrium, hanging stars in the voids =================
 const XMAS=new Date().getMonth()===11;const twinkle=[];
 if(XMAS){const f0=floors[0],r=rng(2412);let best=null;const escD=(x,z)=>Math.min(...escs.filter(e=>e.a.y<1).map(e=>{const vx=e.b.x-e.a.x,vz=e.b.z-e.a.z,t=Math.max(0,Math.min(1,((x-e.a.x)*vx+(z-e.a.z)*vz)/(vx*vx+vz*vz)));return Math.hypot(e.a.x+vx*t-x,e.a.z+vz*t-z)}));
- for(const[x,z,d]of f0.F.plaza){if(escD(x,z)<6.5)continue;const under=floors[1].voids.some(v=>inPoly(x,z,v));const sc2=d+(under?6:0);if(!best||sc2>best[3])best=[x,z,d,sc2]}
+ best=XTREE;
  if(best){const[x,z]=best;const TH=10.5;const tg=new THREE.Group();tg.position.set(x,0,z);
   for(let i=0;i<6;i++){const rr=2.6-i*.4,h=2.6;const c=new THREE.Mesh(new THREE.ConeGeometry(rr,h,22),new THREE.MeshStandardMaterial({color:0x173f26,roughness:.85}));c.position.y=1.2+i*1.5;tg.add(c)}
   add(M.dark,cylAt(.25,.3,1.4,x,.7,z,10));
@@ -398,7 +413,7 @@ parts.phone=mkI(new RoundedBoxGeometry(.07,.14,.012,1,.005),new THREE.MeshStanda
 const SKIN=['#f1c9a5','#e0ac85','#b47a52','#7c4e33','#f6d8bf','#c68c63','#5c3a26'],HAIR=['#1d1612','#3b2618','#6b4a2b','#b89060','#2a2a2a','#8a8a8a','#d6b27a'],TOP=['#1f2430','#e9e4dc','#5d2a36','#141418','#3c5a4a','#c7a26a','#384f7a','#8a8f99','#a33b3b','#d8cfc4','#2e3d58','#6b6f3a','#b5651d','#f2f0ec'],PANT=['#1c2233','#2b2b30','#3a4a66','#5a5148','#141416','#c9c0b0','#43506b'],COAT=['#1a1a1d','#2b2f3a','#5a4636','#8a7560','#3d4b3a','#6f2a2a','#c9bfae','#22314a'],SHOE=['#f2f2f2','#121212','#5a3c27','#e6e1d8','#2a2a2a'];
 const BAGC=['#f0e6d6','#1b1b1b','#c8102e','#b98b5e','#ffffff','#00704a','#e20074'];
 const agents=[];
-function walkPick(fl,r){for(let i=0;i<80;i++){const x=BB.x0+r()*(BB.x1-BB.x0),z=BB.z0+r()*(BB.z1-BB.z0);if(onGrid(fl.gCorr,x,z))return[x,z]}return null}
+function walkPick(fl,r){for(let i=0;i<80;i++){const x=BB.x0+r()*(BB.x1-BB.x0),z=BB.z0+r()*(BB.z1-BB.z0);if(onGrid(fl.gCorr,x,z)&&!hit(fl.k,x,z,.4))return[x,z]}return null}
 const pickC=(r,a)=>a[Math.floor(r()*a.length)];
 function spawnCrowd(){agents.length=0;const t=now(),r=rng(Math.floor(Date.now()/6e4));const total={};const winter=true;
  for(const k of LV){const b=busy(k,t);let n=Math.round(b*(k===0||k===4?115:k===-1?55:k===3?30:62));if(!openFloor(k,t))n=1;total[k]=n;
@@ -423,9 +438,12 @@ function spawnCrowd(){agents.length=0;const t=now(),r=rng(Math.floor(Date.now()/
 const dm=new THREE.Object3D(),pm4=new THREE.Matrix4(),lm=new THREE.Matrix4(),q2=new THREE.Quaternion(),e3=new THREE.Euler(),v3=new THREE.Vector3(),s3=new THREE.Vector3(1,1,1);
 function setPart(m,i,base,x,y,z,rx=0,sx=1,sy=1,sz=1,rz=0){e3.set(rx,0,rz);q2.setFromEuler(e3);lm.compose(v3.set(x,y,z),q2,s3.set(sx,sy,sz));pm4.multiplyMatrices(base,lm);m.setMatrixAt(i,pm4)}
 const Z=0.00001;
-function updatePeople(dt,T){agents.forEach((a,i)=>{const fl=a.fl;let sw=0;
+function pushOut(a){const L=OCC[a.fl.k];if(L)for(const o of L){const dx=a.x-o.x,dz=a.z-o.z,d=Math.hypot(dx,dz),m=o.r+.32;if(d<m&&d>1e-4){a.x=o.x+dx/d*m;a.z=o.z+dz/d*m}}}
+function separate(){const by=new Map();for(const a of agents){if(a.mode!=='walk'||a.lead)continue;const key=a.fl.k+':'+Math.floor(a.x/2)+':'+Math.floor(a.z/2);(by.get(key)||by.set(key,[]).get(key)).push(a)}
+ for(const a of agents){if(a.mode!=='walk'||a.lead)continue;const gx=Math.floor(a.x/2),gz=Math.floor(a.z/2);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const c=by.get(a.fl.k+':'+(gx+i)+':'+(gz+j));if(c)for(const b of c){if(b===a)continue;const dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);if(d<.55&&d>1e-4){const p=(.55-d)/2;a.x+=dx/d*p;a.z+=dz/d*p}}}}}
+function updatePeople(dt,T){separate();agents.forEach((a,i)=>{const fl=a.fl;let sw=0;
  if(a.lead){const L=a.lead;const tx=L.x+Math.cos(L.yaw)*a.off,tz=L.z-Math.sin(L.yaw)*a.off;const dx=tx-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);if(d>.05){const sp=Math.min(d,(L.v+.6)*dt*(d>1?1.6:1));a.x+=dx/d*sp;a.z+=dz/d*sp;sw=Math.sin(T*7.5+a.ph)*(d>.08?1:0)}a.yaw=L.yaw}
- else if(a.mode==='walk'){if(a.wait>0)a.wait-=dt;else{const dx=a.t[0]-a.x,dz=a.t[1]-a.z,d=Math.hypot(dx,dz);if(d<.6){a.t=walkPick(fl,Math.random)||a.t;a.wait=Math.random()<.3?Math.random()*4:0}else{const nx=a.x+dx/d*a.v*dt,nz=a.z+dz/d*a.v*dt;if(!onGrid(fl.gCorr,nx,nz))a.t=walkPick(fl,Math.random)||a.t;else{a.x=nx;a.z=nz;const ty=Math.atan2(dx,dz);let dy=ty-a.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));a.yaw+=dy*Math.min(1,dt*6);sw=Math.sin(T*a.v*5.6+a.ph)}}}}
+ else if(a.mode==='walk'){if(a.wait>0)a.wait-=dt;else{const dx=a.t[0]-a.x,dz=a.t[1]-a.z,d=Math.hypot(dx,dz);if(d<.6){a.t=walkPick(fl,Math.random)||a.t;a.wait=Math.random()<.3?Math.random()*4:0}else{const nx=a.x+dx/d*a.v*dt,nz=a.z+dz/d*a.v*dt;if(!onGrid(fl.gCorr,nx,nz))a.t=walkPick(fl,Math.random)||a.t;else{a.x=nx;a.z=nz;pushOut(a);const ty=Math.atan2(dx,dz);let dy=ty-a.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));a.yaw+=dy*Math.min(1,dt*6);sw=Math.sin(T*a.v*5.6+a.ph)}}}}
  const sit=a.mode==='sit';dm.position.set(a.x,(a.sy??fl.y)+(sw?Math.abs(sw)*.025:0),a.z);dm.rotation.set(0,a.yaw,0);dm.scale.setScalar(a.s);dm.updateMatrix();const B=dm.matrix;
  const hy=sit?.47:.9,br=Math.sin(T*1.7+a.ph)*.006;
  setPart(parts.hips,i,B,0,hy+.02,0);setPart(parts.torso,i,B,0,hy+.36+br,sit?-.02:0,sit?-.05:.03);setPart(parts.neck,i,B,0,hy+.66,0);
@@ -443,7 +461,7 @@ const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const s
 function skyFor(t){const h=t.h,day=h>8&&h<16.2?1:h>7&&h<=8?h-7:h>=16.2&&h<17.2?17.2-h:0;const x=skyC.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
  const top=new THREE.Color('#0b1020').lerp(new THREE.Color('#5f8fc9'),day),mid=new THREE.Color('#1b2236').lerp(new THREE.Color('#bcd5ee'),day),low=new THREE.Color('#3a2e2a').lerp(new THREE.Color('#e8e0d4'),day);
  g.addColorStop(0,'#'+top.getHexString());g.addColorStop(.55,'#'+mid.getHexString());g.addColorStop(1,'#'+low.getHexString());x.fillStyle=g;x.fillRect(0,0,4,256);skyT.needsUpdate=true;
- sun.intensity=.15+day*1.1;hemi.intensity=.7+day*.4;for(const o of window.__outs||[])o.material.color.copy(low).lerp(new THREE.Color('#dfe9f2'),day)}
+ sun.intensity=.1+day*.55;hemi.intensity=.8+day*.45;for(const o of window.__outs||[])o.material.color.copy(low).lerp(new THREE.Color('#dfe9f2'),day)}
 
 // ================= HUD / website UI =================
 const fb=$('mFloors');fb.innerHTML=[...LV].map(k=>`<button data-k="${k}" style="--c:${LC[k]}" aria-label="Go to level ${k}, ${esc(LNAME[k])}">${k}</button>`).join('');
@@ -470,7 +488,7 @@ function setFloor(k,spawn){cur=k;fb.querySelectorAll('button').forEach(b=>b.clas
 function clearAt(g,x,z){let r=0;for(let R=1;R<=9;R+=1){for(let i=0;i<16;i++){const a=i/16*Math.PI*2;if(!onGrid(g,x+Math.cos(a)*R,z+Math.sin(a)*R))return r}r=R}return r}
 const _rc=new THREE.Raycaster(),_o=new THREE.Vector3(),_d=new THREE.Vector3();
 function segD(px,pz,a,b){const vx=b.x-a.x,vz=b.z-a.z,t=Math.max(0,Math.min(1,((px-a.x)*vx+(pz-a.z)*vz)/(vx*vx+vz*vz||1)));return Math.hypot(a.x+vx*t-px,a.z+vz*t-pz)}
-function spotFree(fl,x,z){for(const e of escs){const lo=e.lo*H,hi=(e.top??e.lo+1)*H;if(fl.y>=lo-.1&&fl.y<=hi+.1&&segD(x,z,e.a,e.b)<4.5)return false}
+function spotFree(fl,x,z){if(hit(fl.k,x,z,2.2))return false;for(const e of escs){const lo=e.lo*H,hi=(e.top??e.lo+1)*H;if(fl.y>=lo-.1&&fl.y<=hi+.1&&segD(x,z,e.a,e.b)<4.5)return false}
  _rc.far=2.6;for(const h of[.5,1.4,2.4])for(let i=0;i<12;i++){const a=i/12*Math.PI*2;_o.set(x,fl.y+h,z);_d.set(Math.cos(a),0,Math.sin(a));_rc.set(_o,_d);_rc.far=2.6;if(_rc.intersectObjects(sc.children,true).some(h=>h.object.visible&&!h.object.userData.noBlock&&h.object.type!=='Sprite'))return false}
  _rc.far=6;_o.set(x,fl.y+.3,z);_d.set(0,1,0);_rc.set(_o,_d);if(_rc.intersectObjects(sc.children,true).some(h=>h.distance<3.5&&h.object.visible))return false;return true}
 function bestSpawn(fl,near){if(!fl._spots){fl._spots=[];for(let x=BB.x0;x<=BB.x1;x+=1.5)for(let z=BB.z0;z<=BB.z1;z+=1.5){if(!onGrid(fl.gCorr,x,z))continue;const c=clearAt(fl.gCorr,x,z);if(c>=2)fl._spots.push([x,z,c])}}
@@ -552,7 +570,7 @@ $('mSound').addEventListener('click',async()=>{try{if(!AC){AC=new AudioContext()
 // ================= start =================
 const X=D._esc.find(e=>e.express);{const dx=X.b[0]-X.a[0],dz=X.b[2]-X.a[2],L=Math.hypot(dx,dz);let p=[X.a[0]-dx/L*8+1.6,X.a[2]-dz/L*8];if(!onGrid(floors[0].gWalk,p[0],p[1]))p=[X.a[0]-dx/L*3,X.a[2]-dz/L*3];if(!onGrid(floors[0].gWalk,p[0],p[1]))p=walkPick(floors[0],Math.random);cam.position.set(p[0],EYE,p[1]);yaw=Math.atan2(-dx,-dz)}
 setFloor(0,false);spawnCrowd();renderDir();
-const comp=new EffectComposer(R);comp.addPass(new RenderPass(sc,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.28,.35,.97);comp.addPass(bloom);comp.addPass(new OutputPass());
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(sc,cam));let ao=null;if(!touch){ao=new GTAOPass(sc,cam,innerWidth,innerHeight);ao.output=GTAOPass.OUTPUT.Default;ao.blendIntensity=.85;ao.updateGtaoMaterial({radius:.6,distanceExponent:1.4,thickness:1.2,scale:1,samples:12});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});comp.addPass(ao)}const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.2,.3,.98);comp.addPass(bloom);comp.addPass(new OutputPass());
 const clock=new THREE.Clock(),fwd=new THREE.Vector3(),rt=new THREE.Vector3();let T=0,lastMini=0;
 status&&status.remove();prog(100,'Opening the doors…');setTimeout(()=>document.getElementById('mLoader')?.classList.add('done'),450);
 function loop(){requestAnimationFrame(loop);if(!vis)return;
