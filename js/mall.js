@@ -454,7 +454,20 @@ function setFloor(k,spawn){cur=k;fb.querySelectorAll('button').forEach(b=>b.clas
  if(spawn){const e=escs.find(e=>!e.express&&!e.down&&e.lo+1===k)||escs.find(e=>e.lo===k&&!e.down);let p;
   if(e&&(e.top??e.lo+1)===k){const d=new THREE.Vector3().subVectors(e.b,e.a).setY(0).normalize();p=[e.b.x+d.x*3,e.b.z+d.z*3];yaw=Math.atan2(-d.x,-d.z)}
   else if(e){const d=new THREE.Vector3().subVectors(e.b,e.a).setY(0).normalize();p=[e.a.x-d.x*4,e.a.z-d.z*4];yaw=Math.atan2(-d.x,-d.z)}
-  if(!p||!onGrid(floors[k].gWalk,p[0],p[1]))p=walkPick(floors[k],Math.random);cam.position.set(p[0],floors[k].y+EYE,p[1])}}
+  const sp=bestSpawn(floors[k],p);p=sp.p;yaw=sp.yaw;cam.position.set(p[0],floors[k].y+EYE,p[1]);pitch=0}}
+// open, central spot on the mall street, facing the longest view
+function clearAt(g,x,z){let r=0;for(let R=1;R<=9;R+=1){for(let i=0;i<16;i++){const a=i/16*Math.PI*2;if(!onGrid(g,x+Math.cos(a)*R,z+Math.sin(a)*R))return r}r=R}return r}
+const _rc=new THREE.Raycaster(),_o=new THREE.Vector3(),_d=new THREE.Vector3();
+function segD(px,pz,a,b){const vx=b.x-a.x,vz=b.z-a.z,t=Math.max(0,Math.min(1,((px-a.x)*vx+(pz-a.z)*vz)/(vx*vx+vz*vz||1)));return Math.hypot(a.x+vx*t-px,a.z+vz*t-pz)}
+function spotFree(fl,x,z){for(const e of escs){const lo=e.lo*H,hi=(e.top??e.lo+1)*H;if(fl.y>=lo-.1&&fl.y<=hi+.1&&segD(x,z,e.a,e.b)<4.5)return false}
+ _rc.far=2.6;for(const h of[.5,1.4,2.4])for(let i=0;i<12;i++){const a=i/12*Math.PI*2;_o.set(x,fl.y+h,z);_d.set(Math.cos(a),0,Math.sin(a));_rc.set(_o,_d);_rc.far=2.6;if(_rc.intersectObjects(sc.children,true).some(h=>h.object.visible&&!h.object.userData.noBlock&&h.object.type!=='Sprite'))return false}
+ _rc.far=6;_o.set(x,fl.y+.3,z);_d.set(0,1,0);_rc.set(_o,_d);if(_rc.intersectObjects(sc.children,true).some(h=>h.distance<3.5&&h.object.visible))return false;return true}
+function bestSpawn(fl,near){if(!fl._spots){fl._spots=[];for(let x=BB.x0;x<=BB.x1;x+=1.5)for(let z=BB.z0;z<=BB.z1;z+=1.5){if(!onGrid(fl.gCorr,x,z))continue;const c=clearAt(fl.gCorr,x,z);if(c>=2)fl._spots.push([x,z,c])}}
+ const ranked=fl._spots.map(([x,z,c])=>[x,z,Math.min(c,6)*3-(near?Math.hypot(x-near[0],z-near[1]):0)*.15]).sort((a,b)=>b[2]-a[2]);
+ let best=null;for(const[x,z]of ranked.slice(0,60)){if(spotFree(fl,x,z)){best=[x,z];break}}
+ if(!best)best=(near&&onGrid(fl.gWalk,near[0],near[1]))?near:walkPick(fl,Math.random);
+ let yw=0,far=-1;for(let i=0;i<24;i++){const a=i/24*Math.PI*2,dx=-Math.sin(a),dz=-Math.cos(a);let L=0;while(L<60&&onGrid(fl.gCorr,best[0]+dx*L,best[1]+dz*L))L+=.5;if(L>far){far=L;yw=a}}
+ return{p:best,yaw:yw}}
 fb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ride)return;const k=+b.dataset.k;if(k===cur)return;auto=null;cv.style.transition='opacity .3s';cv.style.opacity=0;setTimeout(()=>{setFloor(k,true);cv.style.opacity=1},300)});
 
 // directory
