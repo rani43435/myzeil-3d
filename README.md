@@ -34,8 +34,13 @@ No build step is needed. three.js loads from a CDN through an import map.
 ## Data pipeline
 `scripts/pipeline/parse.py` reads the official mapplic SVGs for each level. It uses svgelements, shapely and OpenCV to align the levels. Then `build.py` merges the result with the centre-plan JSON and the shop links, and writes `data/mall.json`. The scale is 0.3 m per SVG unit, with a storey height of 5.5 m.
 
-## Photoreal edition
-A Blender (EEVEE) version of the same layout is in progress. It has a black polished floor, real materials and modelled escalators.
+## Unity edition (`/unity`)
+The Blender model of the whole centre, exported to Unity 6 (URP) and built for WebGL:
+- baked lighting from 413 area lights + emissive ceiling downlights, reflection and light probes
+- 217 people, furniture and the Christmas tree placed from the Blender scene
+- first-person walking (WASD / drag to look); click any storefront to open the brand's website
+
+The Unity project lives outside this repo (`~/Unity Projects/MyZeil 3D`); its editor script `MyZeilBuilder` rebuilds the scene from the Blender export, bakes and builds WebGL.
 
 ## Credits
 Concept and development by **Rani Marjy**. Built with [three.js](https://threejs.org).
