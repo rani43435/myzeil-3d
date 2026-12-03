@@ -32,9 +32,9 @@
   const buildUrl="Build";
   const config={
     arguments:[],
-    dataUrl:buildUrl+"/5d56095ebf3f7175bf7d673cbf766425.data.unityweb",
+    dataUrl:buildUrl+"/103604371f23f965ed05d9c5a4120014.data.unityweb",
     frameworkUrl:buildUrl+"/2d6448c4e5444d474b983f33298dff59.framework.js.unityweb",
-    codeUrl:buildUrl+"/184811d3169023be270d09f88b888d80.wasm.unityweb",
+    codeUrl:buildUrl+"/64389ec4dd87a6995bfee68ef6c259ea.wasm.unityweb",
     streamingAssetsUrl:"StreamingAssets",
     companyName:"Rani Marjy",
     productName:"MyZeil 3D",
@@ -43,7 +43,7 @@
   };
   if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){const m=document.createElement('meta');m.name='viewport';m.content='width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';document.head.appendChild(m);config.devicePixelRatio=1}
   const script=document.createElement("script");
-  script.src=buildUrl+"/91a367f5ea843e4c20ab2fc68b4024f9.loader.js";
+  script.src=buildUrl+"/4715a8d5e71ff9c26ab1702cc99f9cfb.loader.js";
   script.onload=()=>{
     createUnityInstance(canvas,config,p=>{bar.style.width=(2+98*p)+"%";txt.textContent=p<.9?"Loading the mall… "+Math.round(p*100)+"%":"Opening the doors…"})
       .then(()=>{document.querySelector("#loader").classList.add("done");canvas.focus()})
