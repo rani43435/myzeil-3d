@@ -407,12 +407,13 @@ const ceilMat=new THREE.MeshStandardMaterial({color:0x17120e,roughness:.85,emiss
 const glassMat=new THREE.MeshPhysicalMaterial({color:0xe3f0f6,roughness:.03,metalness:0,transparent:true,opacity:.1,depthWrite:false,envMapIntensity:1.3,side:THREE.DoubleSide});
 const gl=GL;
 prog(40,'Loading the Blender model…');
-const gltf=await new Promise((res,rej)=>gl.load('models/myzeil.glb?v=14',res,e=>{if(e.total)prog(40+50*e.loaded/e.total,'Loading the mall… '+Math.round(e.loaded/e.total*100)+'%')},rej));
+const gltf=await new Promise((res,rej)=>gl.load('models/myzeil.glb?v=15',res,e=>{if(e.total)prog(40+50*e.loaded/e.total,'Loading the mall… '+Math.round(e.loaded/e.total*100)+'%')},rej));
 const fix=m=>{const n=m.name||'';
  if(n.startsWith('MZ_FloorBlack'))return floorMat;
  if(n.startsWith('MZ_Ceiling'))return ceilMat;
  if(n.startsWith('MZ_Glass'))return glassMat;
  if(/needles|Monstera/i.test(n)){m.transparent=false;m.alphaTest=.45;m.depthWrite=true;m.side=THREE.DoubleSide}
+ if(n==='MZI_Ceil'){m.envMapIntensity=.2;m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#ifdef USE_COLOR\n totalEmissiveRadiance += vColor.rgb * 0.5;\n#endif')};m.customProgramCacheKey=()=>'mzceil';return m}
  if(n.startsWith('MZI_')){m.envMapIntensity=n==='MZI_Metal'?.9:.35;if(m.clearcoat)m.clearcoat=.35;if(n==='MZI_Light'||n==='MZI_Screen'||n==='MZI_Glow')m.toneMapped=true;return m}
  if(m.envMapIntensity!==undefined)m.envMapIntensity=.7;return m};
 gltf.scene.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)});
@@ -454,7 +455,7 @@ function spawnCrowd(){agents.length=0;const t=now(),r=rng(Math.floor(Date.now()/
    const a={fl,x:p[0],z:p[1],t:walkPick(fl,r)||p,v:1.0+r()*.45,ph:r()*6,wait:r()*2,s:.9+r()*.17,yaw:r()*6.28,mode:'walk',
     skin:pickC(r,SKIN),hair:pickC(r,HAIR),top:pickC(r,TOP),pant:pickC(r,PANT),coat:winter&&r()<.55?pickC(r,COAT):null,shoe:pickC(r,SHOE),long:r()<.4,bag:r()<.35?pickC(r,BAGC):null,phone:false};
    if(!openFloor(k,t)){Object.assign(a,{top:'#1d222b',pant:'#1d222b',coat:null,bag:null,v:.6})}
-   if(freeSeats.length&&r()<(k===4?.45:.12)){const s=freeSeats.splice(Math.floor(r()*freeSeats.length),1)[0];Object.assign(a,{mode:'sit',x:s.x,z:s.z,yaw:s.a,sy:s.y,phone:r()<.3})}
+   if(false&&freeSeats.length){const s=freeSeats.splice(Math.floor(r()*freeSeats.length),1)[0];Object.assign(a,{mode:'sit',x:s.x,z:s.z,yaw:s.a,sy:s.y,phone:r()<.3})}
    else if(r()<.18){Object.assign(a,{mode:'stand',wait:1e9,phone:r()<.5})}
    agents.push(a);
    // children walking next to a parent
