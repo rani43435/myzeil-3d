@@ -419,6 +419,7 @@ const fix=m=>{const n=m.name||'';
 gltf.scene.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)});
 gltf.scene.updateMatrixWorld(true);gltf.scene.traverse(o=>{o.matrixAutoUpdate=false});
 sc.add(gltf.scene);
+window.__INT={};gltf.scene.traverse(o=>{const m=/^L(-?\d)_.*Interior2/.exec(o.name);if(m&&o.parent===gltf.scene)(__INT[m[1]]=__INT[m[1]]||[]).push(o)});
 // a floor under every shop unit, just below the Blender floor, so no shop is ever left without one
 const shopFloor=new THREE.MeshStandardMaterial({color:0xcfc6b8,roughness:.55,envMapIntensity:.5});
 for(const k of LV){const gs=[];for(const u of floors[k].units)for(const p of u.p||[])if(p.o&&p.o.length>2)gs.push(flat(p.o,p.h||[],floors[k].y-.006,false).toNonIndexed());
@@ -620,7 +621,8 @@ const comp=new EffectComposer(R);comp.addPass(new RenderPass(sc,cam));let ao=nul
 const clock=new THREE.Clock(),fwd=new THREE.Vector3(),rt=new THREE.Vector3();let T=0,lastMini=0;
 status&&status.remove();prog(100,'Opening the doors…');setTimeout(()=>document.getElementById('mLoader')?.classList.add('done'),450);
 window.__mz={cam,shops,sc,R,hemi,sun,setFloor:(k)=>setFloor(k,false),get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v}};
-function loop(){requestAnimationFrame(loop);if(!vis)return;
+let _intK=null;function cullInteriors(){if(_intK===cur)return;_intK=cur;for(const[k,l]of Object.entries(window.__INT||{})){const v=Math.abs(+k-cur)<=1;for(const o of l)o.visible=v}}
+function loop(){cullInteriors();requestAnimationFrame(loop);if(!vis)return;
  const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.floor(w*R.getPixelRatio())){R.setSize(w,h,false);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);cam.aspect=w/h;cam.fov=w<h?80:70;cam.updateProjectionMatrix()}
  const dt=Math.min(clock.getDelta(),.05);T+=dt;for(const s of stepMats)s.map.offset.y-=dt*.9;
  if(!running&&!ride)yaw+=Math.sin(T*.15)*.0009;
