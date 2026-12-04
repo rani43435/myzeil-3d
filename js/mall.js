@@ -617,7 +617,7 @@ setFloor(0,false);spawnCrowd();renderDir();
 const comp=new EffectComposer(R);comp.addPass(new RenderPass(sc,cam));let ao=null;if(!touch){ao=new GTAOPass(sc,cam,innerWidth,innerHeight);ao.output=GTAOPass.OUTPUT.Default;ao.blendIntensity=.85;ao.updateGtaoMaterial({radius:.6,distanceExponent:1.4,thickness:1.2,scale:1,samples:12});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});comp.addPass(ao)}const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.2,.3,.98);comp.addPass(bloom);comp.addPass(new OutputPass());
 const clock=new THREE.Clock(),fwd=new THREE.Vector3(),rt=new THREE.Vector3();let T=0,lastMini=0;
 status&&status.remove();prog(100,'Opening the doors…');setTimeout(()=>document.getElementById('mLoader')?.classList.add('done'),450);
-window.__mz={cam,setFloor:(k)=>setFloor(k,false),get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v}};
+window.__mz={cam,shops,setFloor:(k)=>setFloor(k,false),get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v}};
 function loop(){requestAnimationFrame(loop);if(!vis)return;
  const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.floor(w*R.getPixelRatio())){R.setSize(w,h,false);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);cam.aspect=w/h;cam.fov=w<h?80:70;cam.updateProjectionMatrix()}
  const dt=Math.min(clock.getDelta(),.05);T+=dt;for(const s of stepMats)s.map.offset.y-=dt*.9;
