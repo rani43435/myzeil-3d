@@ -1,5 +1,48 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>MyZeil 3D — virtual mall</title>
-<meta http-equiv="refresh" content="0; url=unity/"><link rel="canonical" href="unity/">
-<script>location.replace('unity/'+location.search+location.hash)</script></head>
-<body style="background:#070b12;color:#eef2f8;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0"><a href="unity/" style="color:#f0c64a">Opening the virtual mall…</a></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual mall — MyZeil 3D</title>
+<meta name="description" content="Walk through MyZeil Frankfurt in 3D: shops, escalators, the glass vortex and live crowds.">
+<meta property="og:title" content="Virtual mall — MyZeil 3D"><meta property="og:description" content="Walk through MyZeil Frankfurt in 3D: shops, escalators, the glass vortex and live crowds."><meta property="og:image" content="assets/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Figtree:wght@400;500;600;700&family=Montserrat:wght@600&family=Oswald:wght@600&family=Poppins:wght@600&family=Josefin+Sans:wght@600&family=Bebas+Neue&family=Playfair+Display:wght@600&family=DM+Serif+Display&family=Archivo+Black&family=Pacifico&family=Lobster&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=3"><link rel="stylesheet" href="css/mall.css?v=7">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body class="mall-page">
+<nav class="top mall-nav"><a class="logo" href="index.html">← MyZeil <span>3D</span></a></nav>
+<div class="loader" id="mLoader"><div><b class="logo">MyZeil <span>3D</span></b><div class="bar"><i id="mBar"></i></div><p id="mLoadTxt">Loading the centre map…</p></div></div>
+<main class="mall" id="walk">
+  <canvas id="mallc" aria-label="Walkable 3D MyZeil interior"></canvas>
+  <div class="m-intro" id="mIntro">
+    <p class="m-eye">MyZeil · Frankfurt</p>
+    <h1>Walk into MyZeil.</h1>
+    <p>Built from the official centre plan: the real mall street, every shop in its real unit, the atrium voids, the escalators and the glass vortex. Walk up to a shop to visit its website.</p>
+    <button class="btn" id="mEnter">Enter the mall →</button>
+    <span class="m-keys" id="mKeys">Live: the crowd follows the real time in Frankfurt and the centre's opening hours.</span><span class="m-keys" id="mStatus">Loading the centre plan…</span>
+  </div>
+  <div class="m-hud" id="mHud" hidden>
+    <div class="m-live" id="mLive"><button class="m-pill" id="mTimeBtn" aria-expanded="false"><i class="m-dot"></i><span id="mLiveTxt">Live</span></button>
+      <div class="m-pop" id="mPop" hidden>
+        <label>Day<select id="mDay"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></label>
+        <label>Time <output id="mHourOut"></output><input type="range" id="mHour" min="6" max="23.75" step=".25"></label>
+        <div class="m-pre"><button data-p="6,17">Saturday peak</button><button data-p="3,11">Weekday morning</button><button data-p="0,14">Sunday · FOODTOPIA</button></div>
+        <button class="btn ghost" id="mLiveBack">Back to live time</button>
+      </div></div>
+    <aside class="m-dir" id="mDir">
+      <button class="m-dir-t" id="mDirT" aria-expanded="true">Directory</button>
+      <div class="m-dir-b"><input id="mQ" type="search" placeholder="Search a shop or a category" autocomplete="off" aria-label="Search shops"><div class="m-chips" id="mChips"></div><div class="m-list" id="mList"></div></div>
+    </aside>
+    <div class="m-right"><canvas class="m-mini" id="mMini" aria-label="Floor map"></canvas><div class="m-floors" id="mFloors"></div><button class="m-pill" id="mSound" aria-pressed="false">Sound off</button></div>
+    <div class="m-card" id="mCard"></div>
+    <div class="m-stick" id="mStick"><i></i></div>
+    <div class="m-help" id="mHelp">W A S D or arrows to walk · drag to look · step onto an escalator to ride</div>
+  </div>
+</main>
+<script type="module" src="js/mall.js?v=7"></script>
+</body>
+</html>
