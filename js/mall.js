@@ -402,12 +402,12 @@ const GL=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https
 {
 const texL=new THREE.TextureLoader();
 const tx=(u,rep,srgb=true)=>{const t=texL.load(u);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
-const floorMat=new THREE.MeshPhysicalMaterial({map:tx('models/MZ_floor_tile.jpg',1/16),color:0x626266,roughness:.13,metalness:0,clearcoat:.85,clearcoatRoughness:.06,envMapIntensity:.5});
+const floorMat=new THREE.MeshPhysicalMaterial({map:tx('models/MZ_floor_tile.jpg',1/16),color:0x626266,roughness:.13,metalness:0,clearcoat:.6,clearcoatRoughness:.1,envMapIntensity:.28});
 const ceilMat=new THREE.MeshStandardMaterial({color:0x17120e,roughness:.85,emissive:0xffffff,emissiveMap:tx('models/MZ_ceiling_lights.jpg',1/9),emissiveIntensity:2.6});
 const glassMat=new THREE.MeshPhysicalMaterial({color:0xe3f0f6,roughness:.03,metalness:0,transparent:true,opacity:.1,depthWrite:false,envMapIntensity:1.3,side:THREE.DoubleSide});
 const gl=GL;
 prog(40,'Loading the Blender model…');
-const gltf=await new Promise((res,rej)=>gl.load('models/myzeil.glb?v=16',res,e=>{if(e.total)prog(40+50*e.loaded/e.total,'Loading the mall… '+Math.round(e.loaded/e.total*100)+'%')},rej));
+const gltf=await new Promise((res,rej)=>gl.load('models/myzeil.glb?v=17',res,e=>{if(e.total)prog(40+50*e.loaded/e.total,'Loading the mall… '+Math.round(e.loaded/e.total*100)+'%')},rej));
 const fix=m=>{const n=m.name||'';
  if(n.startsWith('MZ_FloorBlack'))return floorMat;
  if(n.startsWith('MZ_Ceiling'))return ceilMat;
