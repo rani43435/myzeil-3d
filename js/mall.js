@@ -413,6 +413,7 @@ const fix=m=>{const n=m.name||'';
  if(n.startsWith('MZ_Ceiling'))return ceilMat;
  if(n.startsWith('MZ_Glass'))return glassMat;
  if(/needles|Monstera/i.test(n)){m.transparent=false;m.alphaTest=.45;m.depthWrite=true;m.side=THREE.DoubleSide}
+ if(n.startsWith('MZI_')){m.envMapIntensity=n==='MZI_Metal'?.9:.35;if(m.clearcoat)m.clearcoat=.35;if(n==='MZI_Light'||n==='MZI_Screen'||n==='MZI_Glow')m.toneMapped=true;return m}
  if(m.envMapIntensity!==undefined)m.envMapIntensity=.7;return m};
 gltf.scene.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)});
 gltf.scene.updateMatrixWorld(true);gltf.scene.traverse(o=>{o.matrixAutoUpdate=false});
@@ -505,7 +506,7 @@ const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const s
 function skyFor(t){const h=t.h,day=h>8&&h<16.2?1:h>7&&h<=8?h-7:h>=16.2&&h<17.2?17.2-h:0;const x=skyC.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
  const top=new THREE.Color('#0b1020').lerp(new THREE.Color('#5f8fc9'),day),mid=new THREE.Color('#1b2236').lerp(new THREE.Color('#bcd5ee'),day),low=new THREE.Color('#3a2e2a').lerp(new THREE.Color('#e8e0d4'),day);
  g.addColorStop(0,'#'+top.getHexString());g.addColorStop(.55,'#'+mid.getHexString());g.addColorStop(1,'#'+low.getHexString());x.fillStyle=g;x.fillRect(0,0,4,256);skyT.needsUpdate=true;
- sun.intensity=.1+day*.55;hemi.intensity=.8+day*.45;for(const o of window.__outs||[])o.material.color.copy(low).lerp(new THREE.Color('#dfe9f2'),day)}
+ sun.intensity=.1+day*.5;hemi.intensity=.5+day*.3;for(const o of window.__outs||[])o.material.color.copy(low).lerp(new THREE.Color('#dfe9f2'),day)}
 
 // ================= HUD / website UI =================
 const fb=$('mFloors');fb.innerHTML=[...LV].map(k=>`<button data-k="${k}" style="--c:${LC[k]}" aria-label="Go to level ${k}, ${esc(LNAME[k])}">${k}</button>`).join('');
@@ -617,7 +618,7 @@ setFloor(0,false);spawnCrowd();renderDir();
 const comp=new EffectComposer(R);comp.addPass(new RenderPass(sc,cam));let ao=null;if(!touch){ao=new GTAOPass(sc,cam,innerWidth,innerHeight);ao.output=GTAOPass.OUTPUT.Default;ao.blendIntensity=.85;ao.updateGtaoMaterial({radius:.6,distanceExponent:1.4,thickness:1.2,scale:1,samples:12});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});comp.addPass(ao)}const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.2,.3,.98);comp.addPass(bloom);comp.addPass(new OutputPass());
 const clock=new THREE.Clock(),fwd=new THREE.Vector3(),rt=new THREE.Vector3();let T=0,lastMini=0;
 status&&status.remove();prog(100,'Opening the doors…');setTimeout(()=>document.getElementById('mLoader')?.classList.add('done'),450);
-window.__mz={cam,shops,setFloor:(k)=>setFloor(k,false),get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v}};
+window.__mz={cam,shops,sc,R,hemi,sun,setFloor:(k)=>setFloor(k,false),get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v}};
 function loop(){requestAnimationFrame(loop);if(!vis)return;
  const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.floor(w*R.getPixelRatio())){R.setSize(w,h,false);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);cam.aspect=w/h;cam.fov=w<h?80:70;cam.updateProjectionMatrix()}
  const dt=Math.min(clock.getDelta(),.05);T+=dt;for(const s of stepMats)s.map.offset.y-=dt*.9;
