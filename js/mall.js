@@ -407,7 +407,7 @@ const ceilMat=new THREE.MeshStandardMaterial({color:0x17120e,roughness:.85,emiss
 const glassMat=new THREE.MeshPhysicalMaterial({color:0xe3f0f6,roughness:.03,metalness:0,transparent:true,opacity:.1,depthWrite:false,envMapIntensity:1.3,side:THREE.DoubleSide});
 const gl=GL;
 prog(40,'Loading the Blender model…');
-const gltf=await new Promise((res,rej)=>gl.load('models/myzeil.glb?v=15',res,e=>{if(e.total)prog(40+50*e.loaded/e.total,'Loading the mall… '+Math.round(e.loaded/e.total*100)+'%')},rej));
+const gltf=await new Promise((res,rej)=>gl.load('models/myzeil.glb?v=16',res,e=>{if(e.total)prog(40+50*e.loaded/e.total,'Loading the mall… '+Math.round(e.loaded/e.total*100)+'%')},rej));
 const fix=m=>{const n=m.name||'';
  if(n.startsWith('MZ_FloorBlack'))return floorMat;
  if(n.startsWith('MZ_Ceiling'))return ceilMat;
