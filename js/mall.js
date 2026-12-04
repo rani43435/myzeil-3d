@@ -8,6 +8,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+import {clone as skClone} from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 // ================= data =================
@@ -397,14 +398,14 @@ const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
 // ================= the Blender model replaces the procedural building =================
 // Everything built above stays as data (walk grids, escalators, shop hit-boxes); only the Blender model is drawn.
 for(const o of sc.children)if(!o.isLight)o.visible=false;
+const GL=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/'));
 {
 const texL=new THREE.TextureLoader();
 const tx=(u,rep,srgb=true)=>{const t=texL.load(u);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 const floorMat=new THREE.MeshPhysicalMaterial({map:tx('models/MZ_floor_tile.jpg',1/16),color:0x626266,roughness:.13,metalness:0,clearcoat:.85,clearcoatRoughness:.06,envMapIntensity:.5});
 const ceilMat=new THREE.MeshStandardMaterial({color:0x17120e,roughness:.85,emissive:0xffffff,emissiveMap:tx('models/MZ_ceiling_lights.jpg',1/9),emissiveIntensity:2.6});
 const glassMat=new THREE.MeshPhysicalMaterial({color:0xe3f0f6,roughness:.03,metalness:0,transparent:true,opacity:.1,depthWrite:false,envMapIntensity:1.3,side:THREE.DoubleSide});
-const draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
-const gl=new GLTFLoader().setDRACOLoader(draco);
+const gl=GL;
 prog(40,'Loading the Blender model…');
 const gltf=await new Promise((res,rej)=>gl.load('models/myzeil.glb',res,e=>{if(e.total)prog(40+50*e.loaded/e.total,'Loading the mall… '+Math.round(e.loaded/e.total*100)+'%')},rej));
 const fix=m=>{const n=m.name||'';
@@ -467,14 +468,14 @@ function spawnCrowd(){agents.length=0;const t=now(),r=rng(Math.floor(Date.now()/
  skyFor(t);updateLive(total)}
 const dm=new THREE.Object3D(),pm4=new THREE.Matrix4(),lm=new THREE.Matrix4(),q2=new THREE.Quaternion(),e3=new THREE.Euler(),v3=new THREE.Vector3(),s3=new THREE.Vector3(1,1,1);
 function setPart(m,i,base,x,y,z,rx=0,sx=1,sy=1,sz=1,rz=0){e3.set(rx,0,rz);q2.setFromEuler(e3);lm.compose(v3.set(x,y,z),q2,s3.set(sx,sy,sz));pm4.multiplyMatrices(base,lm);m.setMatrixAt(i,pm4)}
-const Z=0.00001;
+const Z=0.00001;const ZM=new THREE.Matrix4().makeScale(Z,Z,Z);
 function pushOut(a){const L=OCC[a.fl.k];if(L)for(const o of L){const dx=a.x-o.x,dz=a.z-o.z,d=Math.hypot(dx,dz),m=o.r+.32;if(d<m&&d>1e-4){a.x=o.x+dx/d*m;a.z=o.z+dz/d*m}}}
 function separate(){const by=new Map();for(const a of agents){if(a.mode!=='walk'||a.lead)continue;const key=a.fl.k+':'+Math.floor(a.x/2)+':'+Math.floor(a.z/2);(by.get(key)||by.set(key,[]).get(key)).push(a)}
  for(const a of agents){if(a.mode!=='walk'||a.lead)continue;const gx=Math.floor(a.x/2),gz=Math.floor(a.z/2);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const c=by.get(a.fl.k+':'+(gx+i)+':'+(gz+j));if(c)for(const b of c){if(b===a)continue;const dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);if(d<.55&&d>1e-4){const p=(.55-d)/2;a.x+=dx/d*p;a.z+=dz/d*p}}}}}
 function updatePeople(dt,T){separate();agents.forEach((a,i)=>{const fl=a.fl;let sw=0;
  if(a.lead){const L=a.lead;const tx=L.x+Math.cos(L.yaw)*a.off,tz=L.z-Math.sin(L.yaw)*a.off;const dx=tx-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);if(d>.05){const sp=Math.min(d,(L.v+.6)*dt*(d>1?1.6:1));a.x+=dx/d*sp;a.z+=dz/d*sp;sw=Math.sin(T*7.5+a.ph)*(d>.08?1:0)}a.yaw=L.yaw}
  else if(a.mode==='walk'){if(a.wait>0)a.wait-=dt;else{const dx=a.t[0]-a.x,dz=a.t[1]-a.z,d=Math.hypot(dx,dz);if(d<.6){a.t=walkPick(fl,Math.random)||a.t;a.wait=Math.random()<.3?Math.random()*4:0}else{const nx=a.x+dx/d*a.v*dt,nz=a.z+dz/d*a.v*dt;if(!onGrid(fl.gCorr,nx,nz))a.t=walkPick(fl,Math.random)||a.t;else{a.x=nx;a.z=nz;pushOut(a);const ty=Math.atan2(dx,dz);let dy=ty-a.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));a.yaw+=dy*Math.min(1,dt*6);sw=Math.sin(T*a.v*5.6+a.ph)}}}}
- const sit=a.mode==='sit';dm.position.set(a.x,(a.sy??fl.y)+(sw?Math.abs(sw)*.025:0),a.z);dm.rotation.set(0,a.yaw,0);dm.scale.setScalar(a.s);dm.updateMatrix();const B=dm.matrix;
+ const sit=a.mode==='sit';if(a._sk){for(const m of Object.values(parts))m.setMatrixAt(i,ZM);return}dm.position.set(a.x,(a.sy??fl.y)+(sw?Math.abs(sw)*.025:0),a.z);dm.rotation.set(0,a.yaw,0);dm.scale.setScalar(a.s);dm.updateMatrix();const B=dm.matrix;
  const hy=sit?.47:.9,br=Math.sin(T*1.7+a.ph)*.006;
  setPart(parts.hips,i,B,0,hy+.02,0);setPart(parts.torso,i,B,0,hy+.36+br,sit?-.02:0,sit?-.05:.03);setPart(parts.neck,i,B,0,hy+.66,0);
  const head=hy+.79;setPart(parts.head,i,B,0,head,a.phone?.03:0,a.phone?.35:0);setPart(parts.hair,i,B,0,head+.03,-.005,a.phone?.35:0);
@@ -486,6 +487,19 @@ function updatePeople(dt,T){separate();agents.forEach((a,i)=>{const fl=a.fl;let 
  if(a.phone){v3.set(0,-.6,0).applyAxisAngle(new THREE.Vector3(1,0,0),ar);setPart(parts.phone,i,B,.12,sy+v3.y+.03,v3.z+.02,-.9)}else setPart(parts.phone,i,B,0,0,0,0,Z,Z,Z);
  if(a.bag&&!a.phone)setPart(parts.bag,i,B,.25,sy,0,ar*.6);else setPart(parts.bag,i,B,0,0,0,0,Z,Z,Z)});
  for(const m of Object.values(parts))m.instanceMatrix.needsUpdate=true}
+// ================= Blender people: the shoppers around you are the real, walking models =================
+const POOLN=touch?24:70,pool=[];let walkClip=null;
+GL.load('models/walker.glb',g=>{walkClip=g.animations[0];
+ for(let i=0;i<POOLN;i++){const o=skClone(g.scene);const mats=[];
+  o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;n.material=n.material.clone();if(/suit/i.test(n.material.name+n.name))mats.push(n.material)}});
+  const mx=new THREE.AnimationMixer(o);const act=mx.clipAction(walkClip);act.play();o.visible=false;sc.add(o);pool.push({o,mx,act,mats,a:null})}});
+function updatePool(dt){if(!pool.length)return;const c=cam.position;
+ const near=agents.filter(a=>a.fl.k===cur&&a.mode!=='sit').map(a=>[a,(a.x-c.x)**2+(a.z-c.z)**2]).sort((p,q)=>p[1]-q[1]).slice(0,pool.length).map(p=>p[0]);
+ const want=new Set(near);
+ for(const p of pool)if(p.a&&!want.has(p.a)){p.a._sk=null;p.a=null;p.o.visible=false}
+ for(const a of near)if(!a._sk){const p=pool.find(q=>!q.a);if(!p)break;p.a=a;a._sk=p;p.o.visible=true;for(const m of p.mats)m.color.set(a.coat||a.top).lerp(new THREE.Color('#ffffff'),.1);p.act.time=Math.random()*walkClip.duration}
+ for(const p of pool){if(!p.a)continue;const a=p.a;p.o.position.set(a.x,a.sy??a.fl.y,a.z);p.o.rotation.y=a.yaw;p.o.scale.setScalar(a.s);
+  const moving=a.lead||(a.mode==='walk'&&a.wait<=0);if(moving)p.mx.update(dt*a.v/1.15)}}
 // daylight through the glass roof follows the clock
 const skyC=document.createElement('canvas');skyC.width=4;skyC.height=256;const skyT=new THREE.CanvasTexture(skyC);skyT.colorSpace=THREE.SRGBColorSpace;sc.background=skyT;
 function skyFor(t){const h=t.h,day=h>8&&h<16.2?1:h>7&&h<=8?h-7:h>=16.2&&h<17.2?17.2-h:0;const x=skyC.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
@@ -603,6 +617,7 @@ setFloor(0,false);spawnCrowd();renderDir();
 const comp=new EffectComposer(R);comp.addPass(new RenderPass(sc,cam));let ao=null;if(!touch){ao=new GTAOPass(sc,cam,innerWidth,innerHeight);ao.output=GTAOPass.OUTPUT.Default;ao.blendIntensity=.85;ao.updateGtaoMaterial({radius:.6,distanceExponent:1.4,thickness:1.2,scale:1,samples:12});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});comp.addPass(ao)}const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.2,.3,.98);comp.addPass(bloom);comp.addPass(new OutputPass());
 const clock=new THREE.Clock(),fwd=new THREE.Vector3(),rt=new THREE.Vector3();let T=0,lastMini=0;
 status&&status.remove();prog(100,'Opening the doors…');setTimeout(()=>document.getElementById('mLoader')?.classList.add('done'),450);
+window.__mz={cam,setFloor:(k)=>setFloor(k,false),get yaw(){return yaw},set yaw(v){yaw=v},set pitch(v){pitch=v}};
 function loop(){requestAnimationFrame(loop);if(!vis)return;
  const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.floor(w*R.getPixelRatio())){R.setSize(w,h,false);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);cam.aspect=w/h;cam.fov=w<h?80:70;cam.updateProjectionMatrix()}
  const dt=Math.min(clock.getDelta(),.05);T+=dt;for(const s of stepMats)s.map.offset.y-=dt*.9;
@@ -626,7 +641,7 @@ function loop(){requestAnimationFrame(loop);if(!vis)return;
   if(best)showCard(best,false);else if(shown&&!shown.pin)hideCard()}
  cam.rotation.set(pitch,yaw,0,'YXZ');
  for(const d of doors){const near=Math.hypot(cam.position.x-d.cx,cam.position.z-d.cz)<6&&cur===0||agents.some(a=>a.fl.k===0&&Math.abs(a.x-d.cx)<4&&Math.abs(a.z-d.cz)<4);d.o=(d.o||0)+((near?1:0)-(d.o||0))*Math.min(1,dt*4);d.leaf.position.set(d.base.x+d.ux*d.o*1.15,d.base.y,d.base.z+d.uz*d.o*1.15)}
- updatePeople(dt,T);for(const l of lifts){const n=l.k1-l.k0,c=(T*.07+l.ph*.1)%(2*n),p=c<n?c:2*n-c,f=Math.floor(p),t=Math.min(1,(p-f)*1.6);const e=t<1?t*t*(3-2*t):1;l.cab.position.y=l.y0+(f+e)*H}for(const b of twinkle)b.material.color.setHSL(.1,.9,.6+Math.sin(T*3)*.12);
+ updatePeople(dt,T);updatePool(dt);for(const l of lifts){const n=l.k1-l.k0,c=(T*.07+l.ph*.1)%(2*n),p=c<n?c:2*n-c,f=Math.floor(p),t=Math.min(1,(p-f)*1.6);const e=t<1?t*t*(3-2*t):1;l.cab.position.y=l.y0+(f+e)*H}for(const b of twinkle)b.material.color.setHSL(.1,.9,.6+Math.sin(T*3)*.12);
  if(T-lastMini>.08){drawMini();lastMini=T}
  comp.render()}
 
